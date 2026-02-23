@@ -119,7 +119,7 @@ export default function DownloadBillsScreen() {
 ${allPages.map((page, i) => {
   const bodyMatch = page.match(/<body>([\s\S]*)<\/body>/);
   const content = bodyMatch ? (bodyMatch[1] || "") : page;
-  return \`<div class="page-container \${i < allPages.length - 1 ? "page-break" : ""}">\${content}</div>\`;
+  return `<div class="page-container ${i < allPages.length - 1 ? "page-break" : ""}">` + content + `</div>`;
 }).join("\n")}
 </body>
 </html>\`;
