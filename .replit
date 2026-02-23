@@ -18,8 +18,24 @@ author = "agent"
 task = "workflow.run"
 args = "dev-server"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "dev-server-v7"
+
 [[workflows.workflow]]
 name = "dev-server"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd Smart-Invoice-Generator && npm run expo:dev -- --port 5000"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow]]
+name = "dev-server-v7"
 author = "agent"
 
 [[workflows.workflow.tasks]]
