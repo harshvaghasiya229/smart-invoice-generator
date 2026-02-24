@@ -103,15 +103,8 @@ export default function DownloadBillsScreen() {
 <head>
   <meta charset="utf-8"/>
   <style>
-    @page { margin: 0; }
-    body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    .page-container {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      padding: 0;
-      margin: 0;
-    }
+    @page { margin: 0; size: auto; }
+    body { margin: 0; padding: 0; }
     @media print {
       .page-break { page-break-after: always; }
     }
@@ -121,8 +114,7 @@ export default function DownloadBillsScreen() {
 ${allPages.map((page, i) => {
   const bodyMatch = page.match(/<body>([\s\S]*)<\/body>/);
   const content = bodyMatch ? (bodyMatch[1] || "") : page;
-  const pageBreakClass = i < allPages.length - 1 ? "page-break" : "";
-  return '<div class="page-container ' + pageBreakClass + '">' + content + '</div>';
+  return `<div class="${i < allPages.length - 1 ? "page-break" : ""}">${content}</div>`;
 }).join("\n")}
 </body>
 </html>`;
