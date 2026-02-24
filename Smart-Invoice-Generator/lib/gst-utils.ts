@@ -36,6 +36,7 @@ export interface InvoiceData {
   partyName: string;
   partyMobile: string;
   partyGstNo: string;
+  partyAddress?: string;
   customerId?: string;
   items: InvoiceItem[];
   gstPercentage: number;

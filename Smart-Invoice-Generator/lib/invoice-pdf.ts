@@ -88,7 +88,7 @@ export function generateInvoiceHTML(invoice: InvoiceData): string {
   <div class="info-section">
     <div class="info-left">
       <div style="font-size:11px;padding:2px 0;"><b>M/s</b>&nbsp;&nbsp;${invoice.partyName}</div>
-      <div style="font-size:10px;padding:2px 0;margin-top:5px;text-decoration:underline;">Address of party</div>
+      <div style="font-size:10px;padding:2px 0;margin-top:2px;">${invoice.partyAddress || ""}</div>
     </div>
     <div class="info-right">
       <div class="info-row"><span class="info-label">Invoice No. :</span><span style="font-weight:bold;">${invoice.invoiceNo}</span><span style="margin-left:auto;"><b>Date:</b> ${formatDate(invoice.invoiceDate)}</span></div>

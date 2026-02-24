@@ -180,6 +180,7 @@ export default function CreateInvoiceScreen() {
       partyName,
       partyMobile,
       partyGstNo,
+      partyAddress: customers.find(c => c.id === customerId)?.address || "",
       customerId,
       items,
       gstPercentage: gstPct,
