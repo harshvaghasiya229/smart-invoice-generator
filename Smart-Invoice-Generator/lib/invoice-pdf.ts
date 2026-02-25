@@ -45,38 +45,7 @@ export function generateInvoiceHTML(invoice: InvoiceData): string {
     </tr>`;
   }
 
-  return `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8"/>
-<style>
-  @page { margin: 20px; }
-  body { font-family: Arial, sans-serif; font-size: 11px; color: #1a1a1a; margin: 0; padding: 10px; }
-  .invoice-box { max-width: 700px; margin: auto; border: 2px solid #333; }
-  .header-row { display: flex; border-bottom: 1px solid #333; font-size: 10px; height: 24px; align-items: center; }
-  .header-col { flex: 1; padding: 0 10px; font-weight: bold; }
-  .header-center { flex: 1.5; text-align: center; border-left: 1px solid #333; border-right: 1px solid #333; height: 100%; display: flex; align-items: center; justify-content: center; }
-  .company-name { text-align: center; font-size: 42px; font-weight: 900; color: #E53E3E; padding: 15px 0 10px; font-family: 'Arial Black', sans-serif; letter-spacing: 1px; }
-  .address-bar { background: #1A365D; color: white; text-align: center; padding: 6px 10px; font-size: 13px; font-weight: bold; margin: 0 10px 10px; border-radius: 2px; }
-  .info-section { display: flex; border-top: 1px solid #333; }
-  .info-left { flex: 1.3; padding: 6px 10px; border-right: 1px solid #333; }
-  .info-right { flex: 1; }
-  .info-row { display: flex; padding: 3px 8px; border-bottom: 1px solid #ddd; font-size: 10px; }
-  .info-label { font-weight: bold; width: 110px; }
-  table { width: 100%; border-collapse: collapse; }
-  th { background: #f0f0f0; font-weight: bold; padding: 8px 4px; border: 1px solid #333; font-size: 10px; }
-  .footer-section { display: flex; border-top: 2px solid #333; }
-  .bank-info { flex: 1; padding: 8px 10px; border-right: 1px solid #333; font-size: 11px; line-height: 1.5; }
-  .totals { flex: 1; }
-  .total-row { display: flex; justify-content: space-between; padding: 4px 10px; border-bottom: 1px solid #ddd; font-size: 10px; }
-  .grand-total { font-weight: bold; font-size: 12px; background: #f5f5f5; }
-  .words-section { padding: 8px 10px; border-top: 1px solid #333; font-size: 11px; }
-  .bottom-section { display: flex; border-top: 1px solid #333; }
-  .terms { flex: 1; padding: 8px 10px; font-size: 10px; border-right: 1px solid #333; }
-  .signature { flex: 0.8; padding: 8px 10px; text-align: center; font-size: 10px; display: flex; flex-direction: column; justify-content: space-between; min-height: 100px; }
-</style>
-</head>
-<body>
+  const htmlContent = `
 <div class="invoice-box">
   <div class="header-row">
     <div class="header-col">GSTIN : 24AELPV7892J1ZK</div>
@@ -151,7 +120,41 @@ export function generateInvoiceHTML(invoice: InvoiceData): string {
       </div>
     </div>
   </div>
-</div>
+</div>`;
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<style>
+  @page { margin: 20px; }
+  body { font-family: Arial, sans-serif; font-size: 11px; color: #1a1a1a; margin: 0; padding: 10px; }
+  .invoice-box { max-width: 700px; margin: auto; border: 2px solid #333; }
+  .header-row { display: flex; border-bottom: 1px solid #333; font-size: 10px; height: 24px; align-items: center; }
+  .header-col { flex: 1; padding: 0 10px; font-weight: bold; }
+  .header-center { flex: 1.5; text-align: center; border-left: 1px solid #333; border-right: 1px solid #333; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .company-name { text-align: center; font-size: 42px; font-weight: 900; color: #E53E3E; padding: 15px 0 10px; font-family: 'Arial Black', sans-serif; letter-spacing: 1px; }
+  .address-bar { background: #1A365D; color: white; text-align: center; padding: 6px 10px; font-size: 13px; font-weight: bold; margin: 0 10px 10px; border-radius: 2px; }
+  .info-section { display: flex; border-top: 1px solid #333; }
+  .info-left { flex: 1.3; padding: 6px 10px; border-right: 1px solid #333; }
+  .info-right { flex: 1; }
+  .info-row { display: flex; padding: 3px 8px; border-bottom: 1px solid #ddd; font-size: 10px; }
+  .info-label { font-weight: bold; width: 110px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #f0f0f0; font-weight: bold; padding: 8px 4px; border: 1px solid #333; font-size: 10px; }
+  .footer-section { display: flex; border-top: 2px solid #333; }
+  .bank-info { flex: 1; padding: 8px 10px; border-right: 1px solid #333; font-size: 11px; line-height: 1.5; }
+  .totals { flex: 1; }
+  .total-row { display: flex; justify-content: space-between; padding: 4px 10px; border-bottom: 1px solid #ddd; font-size: 10px; }
+  .grand-total { font-weight: bold; font-size: 12px; background: #f5f5f5; }
+  .words-section { padding: 8px 10px; border-top: 1px solid #333; font-size: 11px; }
+  .bottom-section { display: flex; border-top: 1px solid #333; }
+  .terms { flex: 1; padding: 8px 10px; font-size: 10px; border-right: 1px solid #333; }
+  .signature { flex: 0.8; padding: 8px 10px; text-align: center; font-size: 10px; display: flex; flex-direction: column; justify-content: space-between; min-height: 100px; }
+</style>
+</head>
+<body>
+  ${htmlContent}
 </body>
 </html>`;
 }

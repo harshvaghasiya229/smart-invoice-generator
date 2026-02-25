@@ -97,24 +97,39 @@ export default function DownloadBillsScreen() {
 
     setGenerating(true);
     try {
-      const allPages = filteredInvoices.map((inv) => generateInvoiceHTML(inv));
       const combinedHTML = `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8"/>
   <style>
-    @page { margin: 0; size: auto; }
+    @page { margin: 0; size: A4; }
     body { margin: 0; padding: 0; }
+    .page-wrapper {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: white;
+    }
     @media print {
       .page-break { page-break-after: always; }
+      .page-wrapper { margin: 0; width: 100%; }
     }
   </style>
 </head>
 <body>
-${allPages.map((page, i) => {
-  const bodyMatch = page.match(/<body>([\s\S]*)<\/body>/);
-  const content = bodyMatch ? (bodyMatch[1] || "") : page;
-  return `<div class="${i < allPages.length - 1 ? "page-break" : ""}">${content}</div>`;
+${filteredInvoices.map((inv, i) => {
+  const pageHtml = generateInvoiceHTML(inv);
+  // Extract only the style and content to avoid nested <html> tags
+  const styleMatch = pageHtml.match(/<style>([\s\S]*?)<\/style>/);
+  const bodyMatch = pageHtml.match(/<body>([\s\S]*?)<\/body>/);
+  const styles = styleMatch ? styleMatch[1] : "";
+  const content = bodyMatch ? bodyMatch[1] : pageHtml;
+  
+  return `
+    <style>${styles}</style>
+    <div class="page-wrapper ${i < filteredInvoices.length - 1 ? "page-break" : ""}">
+      ${content}
+    </div>`;
 }).join("\n")}
 </body>
 </html>`;
