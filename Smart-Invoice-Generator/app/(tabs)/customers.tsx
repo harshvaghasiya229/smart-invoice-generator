@@ -9,14 +9,17 @@ import {
   Alert,
   TextInput,
   RefreshControl,
+  ActivityIndicator,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as DocumentPicker from "expo-document-picker";
+import * as XLSX from "xlsx";
 import Colors from "@/constants/colors";
-import { Customer } from "@/lib/gst-utils";
-import { getCustomers, deleteCustomer } from "@/lib/invoice-storage";
+import { Customer, generateId } from "@/lib/gst-utils";
+import { getCustomers, deleteCustomer, saveCustomer } from "@/lib/invoice-storage";
 
 export default function CustomersScreen() {
   const insets = useSafeAreaInsets();
@@ -24,6 +27,7 @@ export default function CustomersScreen() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [search, setSearch] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const load = useCallback(async () => {
     const data = await getCustomers();
@@ -33,6 +37,68 @@ export default function CustomersScreen() {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const onRefresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
+
+  const handleImportExcel = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: ["application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+      });
+
+      if (result.canceled) return;
+
+      setImporting(true);
+      const file = result.assets[0];
+      
+      let data: any;
+      if (Platform.OS === "web") {
+        const response = await fetch(file.uri);
+        const blob = await response.blob();
+        const reader = new FileReader();
+        data = await new Promise((resolve) => {
+          reader.onload = (e) => resolve(e.target?.result);
+          reader.readAsArrayBuffer(blob);
+        });
+      } else {
+        const response = await fetch(file.uri);
+        const arrayBuffer = await response.arrayBuffer();
+        data = arrayBuffer;
+      }
+
+      const workbook = XLSX.read(data, { type: "array" });
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet) as any[];
+
+      let count = 0;
+      for (const row of jsonData) {
+        // Mapping Excel columns to Customer fields
+        // Expected columns: Name, Mobile, GSTIN, Address, Email
+        const name = row.Name || row.name || row.CustomerName || row["Customer Name"];
+        if (!name) continue;
+
+        const customer: Customer = {
+          id: generateId(),
+          name: String(name),
+          mobile: String(row.Mobile || row.mobile || row.Phone || row.phone || ""),
+          gstin: String(row.GSTIN || row.gstin || row.GST || row.gst || ""),
+          address: String(row.Address || row.address || ""),
+          email: String(row.Email || row.email || ""),
+          createdAt: new Date().toISOString(),
+        };
+        await saveCustomer(customer);
+        count++;
+      }
+
+      await load();
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Alert.alert("Import Successful", `Imported ${count} customers.`);
+    } catch (error) {
+      console.error("Excel import error:", error);
+      Alert.alert("Import Failed", "Could not process the Excel file. Please check the format.");
+    } finally {
+      setImporting(false);
+    }
+  };
 
   const handleDelete = (c: Customer) => {
     if (Platform.OS === "web") {
@@ -74,12 +140,21 @@ export default function CustomersScreen() {
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: insets.top + 12 + webTopInset }]}>
         <Text style={styles.headerTitle}>Customers</Text>
-        <Pressable
-          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); router.push("/customer-form"); }}
-          style={({ pressed }) => [styles.addBtn, pressed && { opacity: 0.85 }]}
-        >
-          <Ionicons name="person-add" size={18} color={Colors.white} />
-        </Pressable>
+        <View style={styles.headerActions}>
+          <Pressable
+            onPress={handleImportExcel}
+            disabled={importing}
+            style={({ pressed }) => [styles.importBtn, pressed && { opacity: 0.85 }]}
+          >
+            {importing ? <ActivityIndicator size="small" color={Colors.white} /> : <Ionicons name="cloud-upload" size={18} color={Colors.white} />}
+          </Pressable>
+          <Pressable
+            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); router.push("/customer-form"); }}
+            style={({ pressed }) => [styles.addBtn, pressed && { opacity: 0.85 }]}
+          >
+            <Ionicons name="person-add" size={18} color={Colors.white} />
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.searchBar}>
@@ -135,6 +210,12 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 24,
   },
   headerTitle: { fontFamily: "DMSans_700Bold", fontSize: 24, color: Colors.white },
+  headerActions: { flexDirection: "row", gap: 8 },
+  importBtn: {
+    width: 40, height: 40, borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    alignItems: "center", justifyContent: "center",
+  },
   addBtn: {
     width: 40, height: 40, borderRadius: 20,
     backgroundColor: Colors.accent,
