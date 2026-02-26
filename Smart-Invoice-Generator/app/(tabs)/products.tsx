@@ -71,17 +71,17 @@ export default function ProductsScreen() {
 
       let count = 0;
       for (const row of jsonData) {
-        // Expected columns: Name, Price, HSN, GST, Unit
-        const name = row.Name || row.name || row.ProductName || row["Product Name"];
+        // Product, HSN, Price
+        const name = row.Product || row.product || row.Name || row.name;
         if (!name) continue;
 
         const product: Product = {
           id: generateId(),
           name: String(name),
           price: String(row.Price || row.price || row.Rate || row.rate || "0"),
-          hsnCode: String(row.HSN || row.hsn || row.HSNCode || row["HSN Code"] || ""),
-          gstSlab: Number(row.GST || row.gst || row.GSTPercentage || row["GST %"] || 0),
-          unit: String(row.Unit || row.unit || "Pcs"),
+          hsnCode: String(row.HSN || row.hsn || ""),
+          gstSlab: 0,
+          unit: "Pcs",
           createdAt: new Date().toISOString(),
         };
         await saveProduct(product);
@@ -135,6 +135,12 @@ export default function ProductsScreen() {
         </View>
       </View>
       <Text style={styles.priceText}>{"\u20B9"}{formatCurrency(parseFloat(item.price) || 0)}</Text>
+      <Pressable 
+        onPress={() => handleDelete(item)}
+        style={({ pressed }) => [{ padding: 8, marginLeft: 8 }, pressed && { opacity: 0.7 }]}
+      >
+        <Ionicons name="trash-outline" size={20} color={Colors.error} />
+      </Pressable>
     </Pressable>
   );
 

@@ -71,18 +71,17 @@ export default function CustomersScreen() {
 
       let count = 0;
       for (const row of jsonData) {
-        // Mapping Excel columns to Customer fields
-        // Expected columns: Name, Mobile, GSTIN, Address, Email
-        const name = row.Name || row.name || row.CustomerName || row["Customer Name"];
+        // Business Name, Business Address, Contact Number, GST No
+        const name = row["Business Name"] || row["business name"] || row.Name || row.name;
         if (!name) continue;
 
         const customer: Customer = {
           id: generateId(),
           name: String(name),
-          mobile: String(row.Mobile || row.mobile || row.Phone || row.phone || ""),
-          gstin: String(row.GSTIN || row.gstin || row.GST || row.gst || ""),
-          address: String(row.Address || row.address || ""),
-          email: String(row.Email || row.email || ""),
+          mobile: String(row["Contact Number"] || row["contact number"] || row.Mobile || row.mobile || ""),
+          gstin: String(row["GST No"] || row["gst no"] || row.GSTIN || row.gstin || ""),
+          address: String(row["Business Address"] || row["business address"] || row.Address || row.address || ""),
+          email: "",
           createdAt: new Date().toISOString(),
         };
         await saveCustomer(customer);
@@ -132,6 +131,12 @@ export default function CustomersScreen() {
         {item.mobile ? <Text style={styles.cardSub}>{item.mobile}</Text> : null}
         {item.gstin ? <Text style={styles.cardGstin}>GSTIN: {item.gstin}</Text> : null}
       </View>
+      <Pressable 
+        onPress={() => handleDelete(item)}
+        style={({ pressed }) => [{ padding: 8 }, pressed && { opacity: 0.7 }]}
+      >
+        <Ionicons name="trash-outline" size={20} color={Colors.error} />
+      </Pressable>
       <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
     </Pressable>
   );
