@@ -106,23 +106,26 @@ export default function DownloadBillsScreen() {
     body { margin: 0; padding: 0; }
     .page-wrapper {
       width: 210mm;
-      min-height: 297mm;
-      margin: 0 auto;
+      height: 297mm;
+      margin: 0;
+      padding: 0;
       background: white;
+      overflow: hidden;
       page-break-after: always;
+      page-break-inside: avoid;
     }
     .page-wrapper:last-child {
-      page-break-after: auto;
+      page-break-after: avoid;
     }
     @media print {
-      .page-wrapper { margin: 0; width: 100%; }
+      body { margin: 0; }
+      .page-wrapper { margin: 0; width: 210mm; height: 297mm; border: none; }
     }
   </style>
 </head>
 <body>
 ${filteredInvoices.map((inv, i) => {
   const pageHtml = generateInvoiceHTML(inv);
-  // Extract only the style and content to avoid nested <html> tags
   const styleMatch = pageHtml.match(/<style>([\s\S]*?)<\/style>/);
   const bodyMatch = pageHtml.match(/<body>([\s\S]*?)<\/body>/);
   const styles = styleMatch ? styleMatch[1] : "";
