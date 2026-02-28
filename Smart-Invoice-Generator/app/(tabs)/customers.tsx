@@ -71,16 +71,16 @@ export default function CustomersScreen() {
 
       let count = 0;
       for (const row of jsonData) {
-        // Business Name, Business Address, Contact Number, GST No
-        const name = row["Business Name"] || row["business name"] || row.Name || row.name;
+        // Strict mapping based on Screenshot: BUSINESS NAME, BUSINESS ADDRESS, CONTACT NUMBER, GST NO
+        const name = row["BUSINESS NAME"] || row["Business Name"] || row["business name"] || row.Name || row.name;
         if (!name) continue;
 
         const customer: Customer = {
           id: generateId(),
-          name: String(name),
-          mobile: String(row["Contact Number"] || row["contact number"] || row.Mobile || row.mobile || ""),
-          gstin: String(row["GST No"] || row["gst no"] || row.GSTIN || row.gstin || ""),
-          address: String(row["Business Address"] || row["business address"] || row.Address || row.address || ""),
+          name: String(name).trim(),
+          mobile: String(row["CONTACT NUMBER"] || row["Contact Number"] || row["contact number"] || row.Mobile || row.mobile || "").trim(),
+          gstin: String(row["GST NO"] || row["GST No"] || row["gst no"] || row.GSTIN || row.gstin || "").trim(),
+          address: String(row["BUSINESS ADDRESS"] || row["Business Address"] || row["business address"] || row.Address || row.address || "").trim(),
           email: "",
           createdAt: new Date().toISOString(),
         };

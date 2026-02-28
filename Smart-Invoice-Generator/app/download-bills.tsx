@@ -109,9 +109,12 @@ export default function DownloadBillsScreen() {
       min-height: 297mm;
       margin: 0 auto;
       background: white;
+      page-break-after: always;
+    }
+    .page-wrapper:last-child {
+      page-break-after: auto;
     }
     @media print {
-      .page-break { page-break-after: always; }
       .page-wrapper { margin: 0; width: 100%; }
     }
   </style>
@@ -127,10 +130,10 @@ ${filteredInvoices.map((inv, i) => {
   
   return `
     <style>${styles}</style>
-    <div class="page-wrapper ${i < filteredInvoices.length - 1 ? "page-break" : ""}">
+    <div class="page-wrapper">
       ${content}
     </div>`;
-}).join("\n")}
+}).join("")}
 </body>
 </html>`;
 
