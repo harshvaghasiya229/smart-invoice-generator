@@ -13,6 +13,7 @@ import {
   Modal,
   FlatList,
 } from "react-native";
+import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -57,6 +58,15 @@ export default function CreateInvoiceScreen() {
 
   const [invoiceNo, setInvoiceNo] = useState("");
   const [invoiceDate, setInvoiceDate] = useState(getTodayStr());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+
+  const onDateChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
+    setShowDatePicker(false);
+    if (selectedDate) {
+      setInvoiceDate(selectedDate.toISOString().split("T")[0]);
+    }
+  };
+
   const challanNo = invoiceNo;
   const challanDate = invoiceDate;
   const [partyName, setPartyName] = useState("");
@@ -233,7 +243,10 @@ export default function CreateInvoiceScreen() {
               </View>
               <View style={styles.halfField}>
                 <Text style={styles.label}>Invoice Date</Text>
-                <TextInput style={styles.input} value={invoiceDate} onChangeText={setInvoiceDate} placeholder="YYYY-MM-DD" placeholderTextColor={Colors.textMuted} />
+                <Pressable onPress={() => setShowDatePicker(true)} style={styles.dateSelector}>
+                  <Text style={styles.dateSelectorText}>{invoiceDate}</Text>
+                  <Ionicons name="calendar-outline" size={16} color={Colors.primary} />
+                </Pressable>
               </View>
             </View>
           </View>
@@ -459,6 +472,15 @@ export default function CreateInvoiceScreen() {
           </View>
         </View>
       </Modal>
+
+      {showDatePicker && (
+        <DateTimePicker
+          value={new Date(invoiceDate || new Date())}
+          mode="date"
+          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          onChange={onDateChange}
+        />
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -489,6 +511,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surfaceAlt, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11,
     fontFamily: "DMSans_400Regular", fontSize: 14, color: Colors.text, borderWidth: 1, borderColor: Colors.borderLight,
   },
+  dateSelector: {
+    backgroundColor: Colors.surfaceAlt, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11,
+    borderWidth: 1, borderColor: Colors.borderLight, flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+  },
+  dateSelectorText: { fontFamily: "DMSans_400Regular", fontSize: 14, color: Colors.text },
   row: { flexDirection: "row", gap: 10 },
   halfField: { flex: 1 },
   thirdField: { flex: 1 },

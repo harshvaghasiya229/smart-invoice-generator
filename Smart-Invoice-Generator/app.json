@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "SmartInvoice",
-    "slug": "smart-invoice",
+    "name": "Harsh Enterprise Invoice",
+    "slug": "harsh-enterprise-invoice",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",

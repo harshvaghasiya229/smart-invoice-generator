@@ -12,6 +12,7 @@ import {
   FlatList,
   Modal,
 } from "react-native";
+import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -56,6 +57,20 @@ export default function DownloadBillsScreen() {
   const [partyDateTo, setPartyDateTo] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  
+  const [showDatePicker, setShowDatePicker] = useState<{show: boolean, field: string}>({show: false, field: ""});
+
+  const onDateChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
+    setShowDatePicker({show: false, field: ""});
+    if (selectedDate) {
+      const dateStr = selectedDate.toISOString().split("T")[0];
+      if (showDatePicker.field === "dateFrom") setDateFrom(dateStr);
+      else if (showDatePicker.field === "dateTo") setDateTo(dateStr);
+      else if (showDatePicker.field === "partyDateFrom") setPartyDateFrom(dateStr);
+      else if (showDatePicker.field === "partyDateTo") setPartyDateTo(dateStr);
+    }
+  };
+
   const [partySearch, setPartySearch] = useState("");
   const [selectedParty, setSelectedParty] = useState("");
   const [showPartyPicker, setShowPartyPicker] = useState(false);
@@ -238,23 +253,21 @@ ${filteredInvoices.map((inv, i) => {
             <View style={styles.row}>
               <View style={styles.halfField}>
                 <Text style={styles.label}>From</Text>
-                <TextInput
-                  style={styles.input}
-                  value={dateFrom}
-                  onChangeText={setDateFrom}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={Colors.textMuted}
-                />
+                <Pressable onPress={() => setShowDatePicker({show: true, field: "dateFrom"})} style={styles.dateSelector}>
+                  <Text style={[styles.dateSelectorText, !dateFrom && {color: Colors.textMuted}]}>
+                    {dateFrom || "YYYY-MM-DD"}
+                  </Text>
+                  <Ionicons name="calendar-outline" size={16} color={Colors.primary} />
+                </Pressable>
               </View>
               <View style={styles.halfField}>
                 <Text style={styles.label}>To</Text>
-                <TextInput
-                  style={styles.input}
-                  value={dateTo}
-                  onChangeText={setDateTo}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={Colors.textMuted}
-                />
+                <Pressable onPress={() => setShowDatePicker({show: true, field: "dateTo"})} style={styles.dateSelector}>
+                  <Text style={[styles.dateSelectorText, !dateTo && {color: Colors.textMuted}]}>
+                    {dateTo || "YYYY-MM-DD"}
+                  </Text>
+                  <Ionicons name="calendar-outline" size={16} color={Colors.primary} />
+                </Pressable>
               </View>
             </View>
           </View>
@@ -285,23 +298,21 @@ ${filteredInvoices.map((inv, i) => {
             <View style={[styles.row, { marginTop: 12 }]}>
               <View style={styles.halfField}>
                 <Text style={styles.label}>From Date</Text>
-                <TextInput
-                  style={styles.input}
-                  value={partyDateFrom}
-                  onChangeText={setPartyDateFrom}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={Colors.textMuted}
-                />
+                <Pressable onPress={() => setShowDatePicker({show: true, field: "partyDateFrom"})} style={styles.dateSelector}>
+                  <Text style={[styles.dateSelectorText, !partyDateFrom && {color: Colors.textMuted}]}>
+                    {partyDateFrom || "YYYY-MM-DD"}
+                  </Text>
+                  <Ionicons name="calendar-outline" size={16} color={Colors.primary} />
+                </Pressable>
               </View>
               <View style={styles.halfField}>
                 <Text style={styles.label}>To Date</Text>
-                <TextInput
-                  style={styles.input}
-                  value={partyDateTo}
-                  onChangeText={setPartyDateTo}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={Colors.textMuted}
-                />
+                <Pressable onPress={() => setShowDatePicker({show: true, field: "partyDateTo"})} style={styles.dateSelector}>
+                  <Text style={[styles.dateSelectorText, !partyDateTo && {color: Colors.textMuted}]}>
+                    {partyDateTo || "YYYY-MM-DD"}
+                  </Text>
+                  <Ionicons name="calendar-outline" size={16} color={Colors.primary} />
+                </Pressable>
               </View>
             </View>
           </View>
@@ -451,6 +462,15 @@ ${filteredInvoices.map((inv, i) => {
           </View>
         </View>
       </Modal>
+
+      {showDatePicker.show && (
+        <DateTimePicker
+          value={new Date()}
+          mode="date"
+          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          onChange={onDateChange}
+        />
+      )}
     </View>
   );
 }
@@ -510,6 +530,12 @@ const styles = StyleSheet.create({
     borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1, borderColor: Colors.borderLight,
   },
   selectPartyBtnText: { fontFamily: "DMSans_500Medium", fontSize: 14, color: Colors.primary },
+  dateSelector: {
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+    backgroundColor: Colors.surfaceAlt, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12,
+    borderWidth: 1, borderColor: Colors.borderLight,
+  },
+  dateSelectorText: { fontFamily: "DMSans_400Regular", fontSize: 14, color: Colors.text },
   previewStats: {
     flexDirection: "row", backgroundColor: Colors.surfaceAlt, borderRadius: 12, overflow: "hidden",
   },
