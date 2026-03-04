@@ -52,11 +52,14 @@ export default function DownloadBillsScreen() {
 
   const [filterType, setFilterType] = useState<"month" | "range" | "party">("month");
   const [selectedMonth, setSelectedMonth] = useState(getMonthOptions()[0].value);
+  const [partyDateFrom, setPartyDateFrom] = useState("");
+  const [partyDateTo, setPartyDateTo] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [partySearch, setPartySearch] = useState("");
   const [selectedParty, setSelectedParty] = useState("");
   const [showPartyPicker, setShowPartyPicker] = useState(false);
+  const [showMonthPicker, setShowMonthPicker] = useState(false);
 
   const [allInvoices, setAllInvoices] = useState<InvoiceData[]>([]);
   const [generating, setGenerating] = useState(false);
@@ -78,7 +81,10 @@ export default function DownloadBillsScreen() {
       return true;
     }
     if (filterType === "party") {
-      return selectedParty && inv.partyName.toLowerCase() === selectedParty.toLowerCase();
+      if (!selectedParty || inv.partyName.toLowerCase() !== selectedParty.toLowerCase()) return false;
+      if (partyDateFrom && invDate < partyDateFrom) return false;
+      if (partyDateTo && invDate > partyDateTo) return false;
+      return true;
     }
     return true;
   });
@@ -213,19 +219,16 @@ ${filteredInvoices.map((inv, i) => {
         {filterType === "month" && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Select Month</Text>
-            <View style={styles.monthGrid}>
-              {monthOptions.map((m) => (
-                <Pressable
-                  key={m.value}
-                  onPress={() => { setSelectedMonth(m.value); Haptics.selectionAsync(); }}
-                  style={[styles.monthChip, selectedMonth === m.value && styles.monthChipActive]}
-                >
-                  <Text style={[styles.monthChipText, selectedMonth === m.value && styles.monthChipTextActive]}>
-                    {m.label}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+            <Pressable
+              onPress={() => setShowMonthPicker(true)}
+              style={styles.selectMonthBtn}
+            >
+              <Ionicons name="calendar" size={18} color={Colors.primary} />
+              <Text style={styles.selectMonthBtnText}>
+                {monthOptions.find(m => m.value === selectedMonth)?.label || "Choose Month"}
+              </Text>
+              <Ionicons name="chevron-down" size={18} color={Colors.textMuted} style={{ marginLeft: "auto" }} />
+            </Pressable>
           </View>
         )}
 
@@ -259,7 +262,7 @@ ${filteredInvoices.map((inv, i) => {
 
         {filterType === "party" && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Select Party</Text>
+            <Text style={styles.sectionTitle}>Select Party & Duration</Text>
             {selectedParty ? (
               <View style={styles.selectedPartyRow}>
                 <View style={styles.selectedPartyBadge}>
@@ -278,6 +281,29 @@ ${filteredInvoices.map((inv, i) => {
                 <Text style={styles.selectPartyBtnText}>Choose Party</Text>
               </Pressable>
             )}
+
+            <View style={[styles.row, { marginTop: 12 }]}>
+              <View style={styles.halfField}>
+                <Text style={styles.label}>From Date</Text>
+                <TextInput
+                  style={styles.input}
+                  value={partyDateFrom}
+                  onChangeText={setPartyDateFrom}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor={Colors.textMuted}
+                />
+              </View>
+              <View style={styles.halfField}>
+                <Text style={styles.label}>To Date</Text>
+                <TextInput
+                  style={styles.input}
+                  value={partyDateTo}
+                  onChangeText={setPartyDateTo}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor={Colors.textMuted}
+                />
+              </View>
+            </View>
           </View>
         )}
 
@@ -388,6 +414,43 @@ ${filteredInvoices.map((inv, i) => {
           </View>
         </View>
       </Modal>
+
+      <Modal visible={showMonthPicker} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { paddingBottom: insets.bottom + 20 }]}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Select Month</Text>
+              <Pressable onPress={() => setShowMonthPicker(false)}>
+                <Ionicons name="close" size={24} color={Colors.text} />
+              </Pressable>
+            </View>
+            <FlatList
+              data={monthOptions}
+              keyExtractor={(item) => item.value}
+              renderItem={({ item }) => (
+                <Pressable
+                  style={styles.modalItem}
+                  onPress={() => {
+                    setSelectedMonth(item.value);
+                    setShowMonthPicker(false);
+                    Haptics.selectionAsync();
+                  }}
+                >
+                  <View style={[styles.modalAvatar, selectedMonth === item.value && { backgroundColor: Colors.primaryLight + "40" }]}>
+                    <Ionicons name="calendar" size={18} color={Colors.primary} />
+                  </View>
+                  <Text style={[styles.modalItemName, selectedMonth === item.value && { color: Colors.primary, fontFamily: "DMSans_700Bold" }]}>
+                    {item.label}
+                  </Text>
+                  {selectedMonth === item.value && (
+                    <Ionicons name="checkmark-circle" size={20} color={Colors.primary} style={{ marginLeft: "auto" }} />
+                  )}
+                </Pressable>
+              )}
+            />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -437,6 +500,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 12,
   },
   selectedPartyText: { fontFamily: "DMSans_600SemiBold", fontSize: 14, color: Colors.primary },
+  selectMonthBtn: {
+    flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: Colors.surfaceAlt,
+    borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1, borderColor: Colors.borderLight,
+  },
+  selectMonthBtnText: { fontFamily: "DMSans_500Medium", fontSize: 14, color: Colors.text },
   selectPartyBtn: {
     flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: Colors.surfaceAlt,
     borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1, borderColor: Colors.borderLight,
